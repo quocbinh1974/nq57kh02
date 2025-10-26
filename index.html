@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Dashboard Giám sát 02-KH/BCĐTW (92 tiêu chí)</title>
+<style>
+  :root{
+    --bg:#0f172a;/* slate-900 */
+    --panel:#111827;/* gray-900 */
+    --muted:#374151;/* gray-700 */
+    --text:#e5e7eb;/* gray-200 */
+    --accent:#22c55e;/* green-500 */
+    --accent2:#3b82f6;/* blue-500 */
+    --warn:#f59e0b;/* amber-500 */
+    --danger:#ef4444;/* red-500 */
+  }
+  html,body{height:100%;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;}
+  .wrap{max-width:1200px;margin:0 auto;padding:24px;}
+  h1{margin:0 0 12px;font-size:28px;}
+  .sub{opacity:.8;margin-bottom:20px}
+  .toolbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:16px 0}
+  select,input[type="text"],input[type="date"],input[type="number"],textarea{width:100%;background:#0b1324;color:var(--text);border:1px solid #1f2937;border-radius:8px;padding:8px}
+  button{background:var(--accent2);color:white;border:none;padding:10px 14px;border-radius:10px;cursor:pointer}
+  button.secondary{background:var(--muted)}
+  button.warn{background:var(--warn)}
+  button.danger{background:var(--danger)}
+  button:disabled{opacity:.6;cursor:not-allowed}
+  .grid{display:grid;gap:16px}
+  .panel{background:var(--panel);border:1px solid #1f2937;border-radius:14px;padding:16px}
+  .progress{height:12px;background:#0b1324;border-radius:999px;overflow:hidden}
+  .bar{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));width:0%}
+  .badges{display:flex;flex-wrap:wrap;gap:10px}
+  .badge{padding:6px 10px;border-radius:999px;background:#0b1324;border:1px solid #1f2937;font-size:12px}
+  table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid #1f2937;border-radius:12px;overflow:hidden;background:#0b1324}
+  thead th{position:sticky;top:0;background:#0f172a;border-bottom:1px solid #1f2937;padding:10px;text-align:left;font-weight:600}
+  tbody td{border-bottom:1px solid #1f2937;padding:8px;vertical-align:top}
+  tbody tr:last-child td{border-bottom:none}
+  .actions{display:flex;gap:8px}
+  .right{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+  .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .kpi .panel{padding:12px}
+  .kpi h3{margin:4px 0 6px;font-size:16px}
+  .muted{opacity:.7}
+  .footer{opacity:.7;margin-top:12px;font-size:12px}
+  @media print{
+    body{background:white;color:black}
+    .no-print{display:none!important}
+    .panel, table{border-color:#ddd}
+    thead th, tbody td{border-color:#eee}
+    .progress{background:#eee}
+    .bar{background:#0ea5e9}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Dashboard Giám sát 02-KH/BCĐTW <span class="muted">(92 tiêu chí)</span></h1>
+    <div class="sub">Ghép 4 danh sách: <b>Đảng ủy (18)</b> · <b>HĐND (17)</b> · <b>UBND (34)</b> · <b>UBMTTQ (23)</b>. Nhập tiêu chí, cập nhật tiến độ, lọc theo cơ quan & trạng thái, xem thanh tiến độ, và <b>xuất PDF</b>.</div>
+
+    <!-- KPI summary -->
+    <div class="kpi no-print" id="kpiSummary">
+      <div class="panel">
+        <h3>Tổng hợp toàn bộ</h3>
+        <div class="badges">
+          <div class="badge">Tổng: <b id="kpi_total">0</b></div>
+          <div class="badge">Đã hoàn thành: <b id="kpi_done">0</b></div>
+          <div class="badge">Tỷ lệ hoàn thành: <b id="kpi_rate">0%</b></div>
+          <div class="badge">% TB tiến độ: <b id="kpi_avg">0%</b></div>
+        </div>
+        <div class="progress" style="margin-top:8px"><div class="bar" id="kpi_bar"></div></div>
+      </div>
+      <div class="panel">
+        <h3>Đảng ủy</h3>
+        <div class="badges"><div class="badge">Tổng: <b id="du_total">0</b></div><div class="badge">Hoàn thành: <b id="du_done">0</b></div><div class="badge">% TB: <b id="du_avg">0%</b></div></div>
+        <div class="progress"><div class="bar" id="du_bar"></div></div>
+      </div>
+      <div class="panel">
+        <h3>HĐND</h3>
+        <div class="badges"><div class="badge">Tổng: <b id="hd_total">0</b></div><div class="badge">Hoàn thành: <b id="hd_done">0</b></div><div class="badge">% TB: <b id="hd_avg">0%</b></div></div>
+        <div class="progress"><div class="bar" id="hd_bar"></div></div>
+      </div>
+      <div class="panel">
+        <h3>UBND</h3>
+        <div class="badges"><div class="badge">Tổng: <b id="ub_total">0</b></div><div class="badge">Hoàn thành: <b id="ub_done">0</b></div><div class="badge">% TB: <b id="ub_avg">0%</b></div></div>
+        <div class="progress"><div class="bar" id="ub_bar"></div></div>
+      </div>
+      <div class="panel">
+        <h3>UBMTTQ</h3>
+        <div class="badges"><div class="badge">Tổng: <b id="mt_total">0</b></div><div class="badge">Hoàn thành: <b id="mt_done">0</b></div><div class="badge">% TB: <b id="mt_avg">0%</b></div></div>
+        <div class="progress"><div class="bar" id="mt_bar"></div></div>
+      </div>
+    </div>
+
+    <!-- Filters & Actions -->
+    <div class="panel toolbar no-print">
+      <select id="filterAgency">
+        <option value="">— Lọc theo cơ quan chủ trì —</option>
+        <option>Đảng ủy xã Sơn Thủy</option>
+        <option>HĐND xã Sơn Thủy</option>
+        <option>UBND xã Sơn Thủy</option>
+        <option>UBMTTQ Việt Nam xã Sơn Thủy</option>
+      </select>
+      <select id="filterStatus">
+        <option value="">— Lọc theo trạng thái —</option>
+        <option>Chưa</option>
+        <option>Đang</option>
+        <option>Hoàn thành</option>
+      </select>
+      <input id="filterSearch" type="text" placeholder="Tìm theo mã / tên tiêu chí…" />
+      <div class="right">
+        <button id="btnAdd">+ Thêm dòng</button>
+        <button id="btnReset" class="warn" title="Khởi tạo 92 dòng theo cơ cấu 18+17+34+23">Khởi tạo 92 dòng</button>
+        <button id="btnSave" class="secondary">Lưu tạm (trình duyệt)</button>
+        <button id="btnLoad" class="secondary">Phục hồi</button>
+        <button id="btnExportPDF">Xuất PDF báo cáo</button>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="panel" id="reportRoot">
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th style="width:48px">STT</th>
+            <th style="width:120px">Mã tiêu chí</th>
+            <th>Tên tiêu chí (ghi đúng theo 02_KH-BCĐTW)</th>
+            <th style="width:190px">Cơ quan chủ trì</th>
+            <th style="width:190px">Đơn vị phối hợp</th>
+            <th style="width:140px">Mốc thời gian</th>
+            <th style="width:140px">Trạng thái</th>
+            <th style="width:130px">% hoàn thành</th>
+            <th>Minh chứng (số hiệu VB/link)</th>
+            <th>Ghi chú/Khó khăn</th>
+            <th>Kiến nghị/Đề xuất</th>
+            <th class="no-print" style="width:120px">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="footer">Nguồn: Kế hoạch 02-KH/BCĐTW. Ghi nhận tiến độ thực hiện tại xã Sơn Thủy.</div>
+    </div>
+  </div>
+
+  <!-- libs for export pdf -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script>
+  (function(){
+    const tbody = document.getElementById('tbody');
+
+    /**
+     * Data model of a row (record)
+     */
+    const AGENCIES = [
+      'Đảng ủy xã Sơn Thủy',
+      'HĐND xã Sơn Thủy',
+      'UBND xã Sơn Thủy',
+      'UBMTTQ Việt Nam xã Sơn Thủy'
+    ];
+    const STATUS = ['Chưa','Đang','Hoàn thành'];
+
+    let records = [];
+
+    function blankRecord(overrides={}){
+      return Object.assign({
+        code:'',
+        name:'',
+        agency:'',
+        partner:'',
+        due:'',
+        status:'',
+        percent:'',
+        evidence:'',
+        note:'',
+        propose:''
+      }, overrides);
+    }
+
+    function init92(){
+      records = [];
+      const plan = [
+        {agency:'Đảng ủy xã Sơn Thủy', count:18, prefix:'DU'},
+        {agency:'HĐND xã Sơn Thủy', count:17, prefix:'HD'},
+        {agency:'UBND xã Sơn Thủy', count:34, prefix:'UB'},
+        {agency:'UBMTTQ Việt Nam xã Sơn Thủy', count:23, prefix:'MT'}
+      ];
+      plan.forEach(group=>{
+        for(let i=1;i<=group.count;i++){
+          records.push(blankRecord({
+            code: `${group.prefix}${String(i).padStart(2,'0')}`,
+            agency: group.agency,
+            status: '',
+            percent: ''
+          }));
+        }
+      });
+      render();
+    }
+
+    function render(){
+      tbody.innerHTML = '';
+      const agencyFilter = document.getElementById('filterAgency').value.trim();
+      const statusFilter = document.getElementById('filterStatus').value.trim();
+      const q = document.getElementById('filterSearch').value.trim().toLowerCase();
+
+      const filtered = records.filter(r=>{
+        const okAgency = !agencyFilter || r.agency===agencyFilter;
+        const okStatus = !statusFilter || r.status===statusFilter;
+        const okQ = !q || (r.code||'').toLowerCase().includes(q) || (r.name||'').toLowerCase().includes(q);
+        return okAgency && okStatus && okQ;
+      });
+
+      filtered.forEach((rec, idx)=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${idx+1}</td>
+          <td><input value="${esc(rec.code)}" data-k="code" /></td>
+          <td><textarea rows="2" data-k="name">${esc(rec.name)}</textarea></td>
+          <td>${agencySelect(rec.agency)}</td>
+          <td><input value="${esc(rec.partner)}" data-k="partner" /></td>
+          <td><input type="date" value="${esc(rec.due)}" data-k="due" /></td>
+          <td>${statusSelect(rec.status)}</td>
+          <td><input type="number" min="0" max="100" step="1" value="${esc(rec.percent)}" data-k="percent" /></td>
+          <td><input value="${esc(rec.evidence)}" data-k="evidence" /></td>
+          <td><textarea rows="2" data-k="note">${esc(rec.note)}</textarea></td>
+          <td><textarea rows="2" data-k="propose">${esc(rec.propose)}</textarea></td>
+          <td class="no-print">
+            <div class="actions">
+              <button class="secondary" data-act="dup">Nhân bản</button>
+              <button class="danger" data-act="del">Xóa</button>
+            </div>
+          </td>`;
+
+        // wire inputs
+        tr.querySelectorAll('input,textarea,select').forEach(el=>{
+          el.addEventListener('input', e=>{
+            const k = el.getAttribute('data-k');
+            const val = el.value;
+            const realIndex = records.indexOf(rec); // map filtered idx to real idx
+            if(realIndex>-1){
+              records[realIndex][k] = (k==='percent' && val!==''? Math.max(0,Math.min(100,Number(val))) : val);
+            }
+            // small debounce for calc
+            queueMicrotask(updateKPI);
+          });
+        });
+
+        tr.querySelector('[data-act="dup"]').addEventListener('click', ()=>{
+          const realIndex = records.indexOf(rec);
+          if(realIndex>-1){
+            const copy = JSON.parse(JSON.stringify(records[realIndex]));
+            copy.code = copy.code+"_copy";
+            records.splice(realIndex+1,0,copy);
+            render();
+          }
+        });
+        tr.querySelector('[data-act="del"]').addEventListener('click', ()=>{
+          const realIndex = records.indexOf(rec);
+          if(realIndex>-1){
+            records.splice(realIndex,1);
+            render();
+          }
+        });
+
+        tbody.appendChild(tr);
+      });
+
+      updateKPI();
+    }
+
+    function agencySelect(value){
+      return `<select data-k="agency">${AGENCIES.map(a=>`<option ${a===value?'selected':''}>${a}</option>`).join('')}</select>`;
+    }
+    function statusSelect(value){
+      return `<select data-k="status">${STATUS.map(s=>`<option ${s===value?'selected':''}>${s}</option>`).join('')}</select>`;
+    }
+    function esc(s){return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+    // KPI calculations
+    function pct(n,d){return d? Math.round(n/d*100) : 0}
+    function avg(arr){if(!arr.length) return 0; const nums=arr.map(v=>Number(v)||0); return Math.round(nums.reduce((a,b)=>a+b,0)/nums.length)}
+
+    function calcStats(rows){
+      const total = rows.length;
+      const done = rows.filter(r=>r.status==='Hoàn thành').length;
+      const avgPct = avg(rows.map(r=>r.percent));
+      return {total,done,avgPct,rate: pct(done,total)};
+    }
+
+    function updateBar(el, val){ el.style.width = (Math.max(0,Math.min(100,val))||0)+"%"; }
+
+    function updateKPI(){
+      const all = records;
+      const sAll = calcStats(all);
+      document.getElementById('kpi_total').textContent = sAll.total;
+      document.getElementById('kpi_done').textContent = sAll.done;
+      document.getElementById('kpi_rate').textContent = sAll.rate+"%";
+      document.getElementById('kpi_avg').textContent = sAll.avgPct+"%";
+      updateBar(document.getElementById('kpi_bar'), sAll.rate);
+
+      const byAgency = ag => calcStats(all.filter(r=>r.agency===ag));
+      const du = byAgency('Đảng ủy xã Sơn Thủy');
+      const hd = byAgency('HĐND xã Sơn Thủy');
+      const ub = byAgency('UBND xã Sơn Thủy');
+      const mt = byAgency('UBMTTQ Việt Nam xã Sơn Thủy');
+      setA('du',du); setA('hd',hd); setA('ub',ub); setA('mt',mt);
+      function setA(prefix,s){
+        document.getElementById(prefix+'_total').textContent = s.total;
+        document.getElementById(prefix+'_done').textContent = s.done;
+        document.getElementById(prefix+'_avg').textContent = s.avgPct+"%";
+        updateBar(document.getElementById(prefix+'_bar'), s.rate);
+      }
+    }
+
+    // filters
+    document.getElementById('filterAgency').addEventListener('change', render);
+    document.getElementById('filterStatus').addEventListener('change', render);
+    document.getElementById('filterSearch').addEventListener('input', render);
+
+    // actions
+    document.getElementById('btnAdd').addEventListener('click', ()=>{ records.push(blankRecord()); render(); });
+    document.getElementById('btnReset').addEventListener('click', ()=>{ if(confirm('Khởi tạo lại 92 dòng (18+17+34+23)? Dữ liệu hiện tại sẽ mất.')) init92(); });
+    document.getElementById('btnSave').addEventListener('click', ()=>{ localStorage.setItem('gs_02kh_records', JSON.stringify(records)); alert('Đã lưu tạm vào trình duyệt.'); });
+    document.getElementById('btnLoad').addEventListener('click', ()=>{ const raw = localStorage.getItem('gs_02kh_records'); if(raw){ try{ records = JSON.parse(raw)||[]; }catch(e){ alert('Không đọc được dữ liệu đã lưu.'); } render(); } });
+
+    // Export PDF
+    document.getElementById('btnExportPDF').addEventListener('click', async ()=>{
+      const root = document.getElementById('reportRoot');
+      try{
+        const { jsPDF } = window.jspdf || {};
+        if(!jsPDF){
+          window.print();
+          return;
+        }
+        // snapshot report panel into A4 portrait PDF (multi-page if needed)
+        const canvas = await html2canvas(root, {scale:2, background:'#ffffff'});
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF('p','mm','a4');
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const imgWidth = pageWidth - 20; // margin 10mm
+        const imgHeight = canvas.height * imgWidth / canvas.width;
+
+        let y = 10;
+        if(imgHeight <= pageHeight - 20){
+          pdf.addImage(imgData, 'PNG', 10, y, imgWidth, imgHeight);
+        }else{
+          // split into chunks
+          const pageCanvas = document.createElement('canvas');
+          const ctx = pageCanvas.getContext('2d');
+          const pxPageHeight = Math.floor(canvas.width * (pageHeight - 20) / imgWidth);
+          let sY = 0; let page = 0;
+          while(sY < canvas.height){
+            pageCanvas.width = canvas.width;
+            pageCanvas.height = Math.min(pxPageHeight, canvas.height - sY);
+            ctx.clearRect(0,0,pageCanvas.width,pageCanvas.height);
+            ctx.drawImage(canvas, 0, sY, canvas.width, pageCanvas.height, 0, 0, canvas.width, pageCanvas.height);
+            const img = pageCanvas.toDataURL('image/png');
+            if(page>0) pdf.addPage();
+            pdf.addImage(img, 'PNG', 10, 10, imgWidth, (pageCanvas.height * imgWidth / canvas.width));
+            sY += pxPageHeight; page++;
+          }
+        }
+        pdf.save('BaoCao_GiamSat_02KH_BCDTW.pdf');
+      }catch(err){
+        console.error(err);
+        alert('Không thể xuất PDF. Bạn có thể dùng Ctrl+P để in ra PDF.');
+      }
+    });
+
+    // boot
+    const saved = localStorage.getItem('gs_02kh_records');
+    if(saved){ try{ records = JSON.parse(saved)||[]; }catch(e){} }
+    if(!records || !records.length){ init92(); }
+    else { render(); }
+  })();
+  </script>
+</body>
+</html>
